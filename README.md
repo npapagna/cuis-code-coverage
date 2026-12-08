@@ -65,8 +65,9 @@ should never be executed.
 ## Installing
 
 1. Make sure you have the latest updates installed: `World menu > Changes > Install New Updates`.
-The minimum image version required is Cuis 7.9 with [update 8274](https://github.com/Cuis-Smalltalk/Cuis-Smalltalk-Dev/blob/master/CoreUpdates/8274-SemanticVersion-UseIt-P5-CristianAbelPerez-2026Oct20-13h12m-CAP.001.cs.st),
-the first one that installs packages saved in the SemanticVersion header format.
+The minimum image version required is Cuis 7.9 with update 8390.
+[Update 8389](https://github.com/Cuis-Smalltalk/Cuis-Smalltalk-Dev/blob/master/CoreUpdates/8389-LastCharacterOfMethodRange-HernanWilkinson-2026Nov17-22h15m-HAW.001.cs.st) fixed the source range of a number literal that ends a method,
+and [update 8390](https://github.com/Cuis-Smalltalk/Cuis-Smalltalk-Dev/blob/master/CoreUpdates/8390-UnarySelectorRangeFix-HernanWilkinson-2026Nov19-19h37m-HAW.001.cs.st) did the same for message selectors. The Code Coverage tests expect those fixed ranges.
 2. Install the `CodeCoverage.pck.st` package in this repository by dragging and dropping it into your Cuis image, and you'll be good to go.
 
 ## Usage Instructions

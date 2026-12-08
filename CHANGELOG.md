@@ -10,7 +10,7 @@ Due to the way [Cuis Smalltalk](https://github.com/Cuis-Smalltalk/Cuis-Smalltalk
 * Fix tests to run them in base Cuis image.
 * Unload registered menues (thanks @hernanwilkinson!).
 * Performance improvement: don't save instrumented code in the changes file.
-* Require Cuis 7.9 update 8274 or later, the first that installs packages saved in the SemanticVersion header format.
+* Require Cuis 7.9 update 8390 or later. Updates 8389 and 8390 fixed the source range of the last token in a method.
 * Require PackageSnapshot 1.10.2 or later.
 
 ### Fixed

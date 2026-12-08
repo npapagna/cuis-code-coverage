@@ -1,7 +1,7 @@
-'From Cuis7.9 [latest update: #8428] on 8 December 2026 at 1:45:51 pm'!
+'From Cuis7.9 [latest update: #8428] on 8 December 2026 at 1:46:53 pm'!
 'Description Use #labelForClass: to customize class labels'!
-!provides: 'CodeCoverage' '1.101.1'!
-!requires: 'Cuis-Base' '7.9.8274' '7.*.*'!
+!provides: 'CodeCoverage' '1.101.2'!
+!requires: 'Cuis-Base' '7.9.8390' '7.*.*'!
 !requires: 'PackageSnapshot' '1.10.2' '1.*.*'!
 SystemOrganization addCategory: #'CodeCoverage-Model'!
 SystemOrganization addCategory: #'CodeCoverage-Tests'!
@@ -4818,7 +4818,7 @@ test004_CoversMultipleOcurrencesOfTheSameMessageSend
 	self assert: #multipleOcurrencesOfTheSameMessageSend hasBeenCoveredFrom: 56 to: 61 as: 'Object'.
 	self assert: #multipleOcurrencesOfTheSameMessageSend hasBeenCoveredFrom: 63 to: 65 as: 'new'.! !
 
-!CodeCoverageTest methodsFor: 'tests - parse nodes coverage' stamp: 'NPM 4/Nov/2022, 3:01:27 am (UTC)'!
+!CodeCoverageTest methodsFor: 'tests - parse nodes coverage' stamp: 'NPM 8/Dec/2026, 2:01:33 pm (UTC)'!
 test005_CoversABinaryMessageSend
 
 	self collectCoverageForExampleNamed: #binaryMessageSend.
@@ -4826,7 +4826,7 @@ test005_CoversABinaryMessageSend
 	self assertNumberOfCoveredRangesFor: #binaryMessageSend is: 3 .
 	self assert: #binaryMessageSend hasBeenCoveredFrom: 22 to: 22 as: '1'.
 	self assert: #binaryMessageSend hasBeenCoveredFrom: 24 to: 24 as: '+'.
-	self assert: #binaryMessageSend hasBeenCoveredFrom: 25 to: 26 as: ' 2'.
+	self assert: #binaryMessageSend hasBeenCoveredFrom: 26 to: 26 as: '2'.
 	! !
 
 !CodeCoverageTest methodsFor: 'tests - parse nodes coverage' stamp: 'NPM 20/Jan/2021, 5:14:03 am (UTC)'!
@@ -4867,13 +4867,13 @@ test008_CoversMultipleOcurrencesOfAnArgumentInAMessageSend
 	self assert: #multipleOcurrencesOfAnArgumentInAMessageSend hasBeenCoveredFrom: 68 to: 72 as: 'with:'.
 	self assert: #multipleOcurrencesOfAnArgumentInAMessageSend hasBeenCoveredFrom: 74 to: 79 as: 'Object'.! !
 
-!CodeCoverageTest methodsFor: 'tests - parse nodes coverage' stamp: 'NPM 20/Jan/2021, 5:14:03 am (UTC)'!
+!CodeCoverageTest methodsFor: 'tests - parse nodes coverage' stamp: 'NPM 8/Dec/2026, 2:01:33 pm (UTC)'!
 test009_1_CoversALiteral
 
 	self collectCoverageForExampleNamed: #literal.
 	
 	self assertNumberOfCoveredRangesFor: #literal is: 1 .
-	self assert: #literal hasBeenCoveredFrom: 11 to: 12 as: '	1'.! !
+	self assert: #literal hasBeenCoveredFrom: 12 to: 12 as: '1'.! !
 
 !CodeCoverageTest methodsFor: 'tests - parse nodes coverage' stamp: 'NPM 20/Jan/2021, 5:14:03 am (UTC)'!
 test009_2_CoversManyLiterals
@@ -5021,13 +5021,13 @@ test013_1_DoesNotCoverImplicitSelfReturns
 	
 	self assertNumberOfCoveredRangesFor: #implicitSelfReturn is: 0 .! !
 
-!CodeCoverageTest methodsFor: 'tests - parse nodes coverage' stamp: 'NPM 20/Jan/2021, 5:14:03 am (UTC)'!
+!CodeCoverageTest methodsFor: 'tests - parse nodes coverage' stamp: 'NPM 8/Dec/2026, 2:01:33 pm (UTC)'!
 test013_2_CoversReturnNodes
 
 	self collectCoverageForExampleNamed: #return.
 	
 	self assertNumberOfCoveredRangesFor: #return is: 1 .
-	self assert: #return hasBeenCoveredFrom: 12 to: 13 as: ' 1'.! !
+	self assert: #return hasBeenCoveredFrom: 13 to: 13 as: '1'.! !
 
 !CodeCoverageTest methodsFor: 'tests - parse nodes coverage' stamp: 'NPM 20/Jan/2021, 4:57:03 am (UTC)'!
 test013_3_DoesNotCoversReturnNodesThatAreNotExecuted
@@ -5037,32 +5037,32 @@ test013_3_DoesNotCoversReturnNodesThatAreNotExecuted
 	self assert: #notExecutedReturnNode hasNumberOfCoveredRanges: 0 andNumberOfSourceRanges: 1.
 	self deny: #notExecutedReturnNode hasBeenCoveredFrom: 30 to: 30 as: '1'.! !
 
-!CodeCoverageTest methodsFor: 'tests - parse nodes coverage' stamp: 'NPM 20/Jan/2021, 4:56:51 am (UTC)'!
+!CodeCoverageTest methodsFor: 'tests - parse nodes coverage' stamp: 'NPM 8/Dec/2026, 2:01:33 pm (UTC)'!
 test013_4_CoversTheExecutedOcurrenceOfMultipleReturnNodes
 
 	self collectCoverageForExampleNamed: #multipleReturnNodes.
 	
 	self assert: #multipleReturnNodes hasNumberOfCoveredRanges: 1 andNumberOfSourceRanges: 2.
 	self deny: #multipleReturnNodes hasBeenCoveredFrom: 28 to: 28 as: '1'.
-	self assert: #multipleReturnNodes hasBeenCoveredFrom: 37 to: 38 as: ' 2'.! !
+	self assert: #multipleReturnNodes hasBeenCoveredFrom: 38 to: 38 as: '2'.! !
 
-!CodeCoverageTest methodsFor: 'tests - parse nodes coverage' stamp: 'NPM 20/Jan/2021, 4:56:37 am (UTC)'!
+!CodeCoverageTest methodsFor: 'tests - parse nodes coverage' stamp: 'NPM 8/Dec/2026, 2:01:33 pm (UTC)'!
 test013_5_CoversTheExecutedOcurrenceOfTheSameReturnNode
 
 	self collectCoverageForExampleNamed: #multipleOcurrencesOfTheSameReturnNodes.
 	
 	self assert: #multipleOcurrencesOfTheSameReturnNodes hasNumberOfCoveredRanges: 1 andNumberOfSourceRanges: 2.
 	self deny: #multipleOcurrencesOfTheSameReturnNodes hasBeenCoveredFrom: 47 to: 47 as: '1'.
-	self assert: #multipleOcurrencesOfTheSameReturnNodes hasBeenCoveredFrom: 56 to: 57 as: ' 1'.! !
+	self assert: #multipleOcurrencesOfTheSameReturnNodes hasBeenCoveredFrom: 57 to: 57 as: '1'.! !
 
-!CodeCoverageTest methodsFor: 'tests - parse nodes coverage' stamp: 'NPM 20/Jan/2021, 5:14:03 am (UTC)'!
+!CodeCoverageTest methodsFor: 'tests - parse nodes coverage' stamp: 'NPM 8/Dec/2026, 2:01:33 pm (UTC)'!
 test014_1_CoversAnAssignment
 
 	self collectCoverageForExampleNamed: #assignment.
 	
 	self assertNumberOfCoveredRangesFor: #assignment is: 2 .
 	self assert: #assignment hasBeenCoveredFrom: 15 to: 30 as: 'instanceVariable'.
-	self assert: #assignment hasBeenCoveredFrom: 34 to: 35 as: ' 1'.! !
+	self assert: #assignment hasBeenCoveredFrom: 35 to: 35 as: '1'.! !
 
 !CodeCoverageTest methodsFor: 'tests - parse nodes coverage' stamp: 'NPM 20/Jan/2021, 5:14:03 am (UTC)'!
 test014_2_CoversMultipleAssignments
@@ -5199,7 +5199,7 @@ test016_7_CoversMultipleTemporaryVariablesInABlock
 	self assert: #blockWithTemporaryVariables hasBeenCoveredFrom: 59 to: 59 as: '2'.
 	self assert: #blockWithTemporaryVariables hasBeenCoveredFrom: 63 to: 67 as: 'value'.! !
 
-!CodeCoverageTest methodsFor: 'tests - parse nodes coverage' stamp: 'NPM 29/Jan/2021, 5:30:25 am (UTC)'!
+!CodeCoverageTest methodsFor: 'tests - parse nodes coverage' stamp: 'NPM 8/Dec/2026, 2:01:33 pm (UTC)'!
 test016_8_CoversBlockArgumentsWhenTheyAreReferenced
 
 	self collectCoverageForExampleNamed: #blockWithArguments.
@@ -5213,7 +5213,7 @@ test016_8_CoversBlockArgumentsWhenTheyAreReferenced
 	self assert: #blockWithArguments hasBeenCoveredFrom: 41 to: 46 as: 'value:'.
 	self assert: #blockWithArguments hasBeenCoveredFrom: 48 to: 48 as: '1'.
 	self assert: #blockWithArguments hasBeenCoveredFrom: 50 to: 55 as: 'value:'.
-	self assert: #blockWithArguments hasBeenCoveredFrom: 56 to: 57 as: ' 2'.! !
+	self assert: #blockWithArguments hasBeenCoveredFrom: 57 to: 57 as: '2'.! !
 
 !CodeCoverageTest methodsFor: 'tests - parse nodes coverage' stamp: 'NPM 20/Jan/2021, 5:14:03 am (UTC)'!
 test017_1_CoversABraceNode
@@ -5436,7 +5436,7 @@ test048_CoversBlocksThatSignalAnError
 	self assert: #raiseErrorFromBlock hasBeenCoveredFrom: 42 to: 63 as: 'errorMessageForTesting'.
 	self assert: #raiseErrorFromBlock hasBeenCoveredFrom: 67 to: 71 as: 'value'.! !
 
-!CodeCoverageTest methodsFor: 'tests - parse nodes coverage' stamp: 'NPM 1/Feb/2021, 12:17:14 am (UTC)'!
+!CodeCoverageTest methodsFor: 'tests - parse nodes coverage' stamp: 'NPM 8/Dec/2026, 2:01:33 pm (UTC)'!
 test049_CoversTemporaryVariablesAndTheirDeclarationsWhenTheTemporaryVariableIsWritten
 
 	self collectCoverageForExampleNamed: #temporaryVariableAssignment.
@@ -5444,7 +5444,7 @@ test049_CoversTemporaryVariablesAndTheirDeclarationsWhenTheTemporaryVariableIsWr
 	self assertNumberOfCoveredRangesFor: #temporaryVariableAssignment is: 3.
 	self assert: #temporaryVariableAssignment hasBeenCoveredFrom: 33 to: 33 as: 'a'.
 	self assert: #temporaryVariableAssignment hasBeenCoveredFrom: 39 to: 39 as: 'a'.
-	self assert: #temporaryVariableAssignment hasBeenCoveredFrom: 43 to: 44 as: ' 1'.! !
+	self assert: #temporaryVariableAssignment hasBeenCoveredFrom: 44 to: 44 as: '1'.! !
 
 !CodeCoverageTest methodsFor: 'tests - parse nodes coverage' stamp: 'NPM 1/Feb/2021, 12:17:24 am (UTC)'!
 test050_CoversTemporaryVariablesAndTheirDeclarationsOnlyOnceWhenTheTemporaryVariableIsReadOrWrittenMoreThanOnce
@@ -5478,7 +5478,7 @@ test052_CoversSelectorArgumentsOnlyOnceWhenTheyAreReferencedMultipleTimes
 	self assert: #messageArgumentUsedManyTimes: hasBeenCoveredFrom: 44 to: 53 as: 'anArgument'.
 	self assert: #messageArgumentUsedManyTimes: hasBeenCoveredFrom: 57 to: 66 as: 'anArgument'.! !
 
-!CodeCoverageTest methodsFor: 'tests - parse nodes coverage' stamp: 'NPM 16/Feb/2021, 11:39:38 pm (UTC)'!
+!CodeCoverageTest methodsFor: 'tests - parse nodes coverage' stamp: 'NPM 8/Dec/2026, 2:01:33 pm (UTC)'!
 test053_DoesNotCoverBlockArgumentsWhenTheyAreNotReferenced
 
 	self collectCoverageForExampleNamed: #blockWithUnusedArgument.
@@ -5486,9 +5486,9 @@ test053_DoesNotCoverBlockArgumentsWhenTheyAreNotReferenced
 	self assert: #blockWithUnusedArgument hasNumberOfCoveredRanges: 2 andNumberOfSourceRanges: 3.
 	self deny: #blockWithUnusedArgument hasBeenCoveredFrom: 30 to: 30 as: 'a'.
 	self assert: #blockWithUnusedArgument hasBeenCoveredFrom: 36 to: 41 as: 'value:'.
-	self assert: #blockWithUnusedArgument hasBeenCoveredFrom: 42 to: 43 as: ' 1'.! !
+	self assert: #blockWithUnusedArgument hasBeenCoveredFrom: 43 to: 43 as: '1'.! !
 
-!CodeCoverageTest methodsFor: 'tests - parse nodes coverage' stamp: 'NPM 29/Jan/2021, 5:33:52 am (UTC)'!
+!CodeCoverageTest methodsFor: 'tests - parse nodes coverage' stamp: 'NPM 8/Dec/2026, 2:01:33 pm (UTC)'!
 test054_CoversBlockArgumentsOnlyOnceWhenTheyAreReferencedMultipleTimes
 
 	self collectCoverageForExampleNamed: #blockWithArgumentUsedManyTimes.
@@ -5499,7 +5499,7 @@ test054_CoversBlockArgumentsOnlyOnceWhenTheyAreReferencedMultipleTimes
 	self assert: #blockWithArgumentUsedManyTimes hasBeenCoveredFrom: 57 to: 57 as: '+'.
 	self assert: #blockWithArgumentUsedManyTimes hasBeenCoveredFrom: 59 to: 66 as: 'argument'.
 	self assert: #blockWithArgumentUsedManyTimes hasBeenCoveredFrom: 70 to: 75 as: 'value:'.
-	self assert: #blockWithArgumentUsedManyTimes hasBeenCoveredFrom: 76 to: 77 as: ' 1'.! !
+	self assert: #blockWithArgumentUsedManyTimes hasBeenCoveredFrom: 77 to: 77 as: '1'.! !
 
 !CodeCoverageTest methodsFor: 'tests - parse nodes coverage' stamp: 'NPM 29/Jan/2021, 5:39:35 am (UTC)'!
 test055_CoversBlockTemporaryVariablesAndTheirDeclarationsWhenTheTemporaryVariablesAreRead
@@ -5534,7 +5534,7 @@ test057_CoversBlockTemporaryVariablesAndTheirDeclarationsOnlyOnceWhenTheTemporar
 	self assert: #blockWithReadAndWrittenTemporaryVariable hasBeenCoveredFrom: 58 to: 58 as: 'a'.
 	self assert: #blockWithReadAndWrittenTemporaryVariable hasBeenCoveredFrom: 62 to: 66 as: 'value'.! !
 
-!CodeCoverageTest methodsFor: 'tests - parse nodes coverage' stamp: 'NPM 2/Feb/2021, 1:31:32 am (UTC)'!
+!CodeCoverageTest methodsFor: 'tests - parse nodes coverage' stamp: 'NPM 8/Dec/2026, 2:01:33 pm (UTC)'!
 test058_DoesNotCoverMethodsThatWereNotExecuted
 
 	self setupCodeCoverageAnalyzerForExampleNamed: #assignment.
@@ -5543,7 +5543,7 @@ test058_DoesNotCoverMethodsThatWereNotExecuted
 
 	self assert: #assignment hasNumberOfCoveredRanges: 0 andNumberOfSourceRanges: 2.
 	self deny: #assignment hasBeenCoveredFrom: 15 to: 30 as: 'instanceVariable'.
-	self deny: #assignment hasBeenCoveredFrom: 34 to: 35 as: ' 1'.! !
+	self deny: #assignment hasBeenCoveredFrom: 35 to: 35 as: '1'.! !
 
 !CodeCoverageTest methodsFor: 'tests - parse nodes coverage' stamp: 'NPM 17/Nov/2022, 4:18:56 am (UTC)'!
 test114_EvaluatesReceiversOnlyOnceWhenCoveringMessageSends
