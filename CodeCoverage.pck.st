@@ -1,8 +1,8 @@
-'From Cuis7.9 [latest update: #8257] on 9 December 2026 at 9:34:26 am'!
+'From Cuis7.9 [latest update: #8428] on 9 December 2026 at 9:38:45 am'!
 'Description Use #labelForClass: to customize class labels'!
-!provides: 'CodeCoverage' 1 102!
-!requires: 'Cuis-Base' 79 8390 nil!
-!requires: 'PackageSnapshot' 1 8 nil!
+!provides: 'CodeCoverage' '1.102.1'!
+!requires: 'Cuis-Base' '7.9.8390' '7.*.*'!
+!requires: 'PackageSnapshot' '1.10.2' '1.*.*'!
 SystemOrganization addCategory: #'CodeCoverage-Model'!
 SystemOrganization addCategory: #'CodeCoverage-Tests'!
 SystemOrganization addCategory: #'CodeCoverage-UI'!
@@ -230,27 +230,27 @@ CompiledMethodCoverageAnalyzerTest class
 	instanceVariableNames: ''!
 
 
-!CodeCoverageResultItem commentStamp: 'NPM 1/18/2021 01:11:26' prior: 0!
+!CodeCoverageResultItem commentStamp: 'NPM 1/18/2021 01:11:26'!
 I wrap an item to customize its label (#displayOrText) appending its code coverage percentage.
 !
 
-!CodeCoverageAnalyzer commentStamp: 'NPM 1/16/2021 21:04:01' prior: 0!
+!CodeCoverageAnalyzer commentStamp: 'NPM 1/16/2021 21:04:01'!
 I monitor the execution of compiled methods to analyze their code coverage, and provide access to the code coverage reports.
 
 Check the 'evaluating' and 'code coverage report' protocols to get you started.!
 
-!CodeCoverageReport commentStamp: 'NPM 1/11/2021 19:52:54' prior: 0!
+!CodeCoverageReport commentStamp: 'NPM 1/11/2021 19:52:54'!
 I model the result of a code coverage analysis execution.
 !
 
-!CodeCoverageReportSummary commentStamp: 'NPM 1/16/2021 21:27:27' prior: 0!
+!CodeCoverageReportSummary commentStamp: 'NPM 1/16/2021 21:27:27'!
 I summarize CodeCoverageReport instances!
 
-!CompiledMethodCoverageReport commentStamp: 'NPM 1/16/2021 21:28:04' prior: 0!
+!CompiledMethodCoverageReport commentStamp: 'NPM 1/16/2021 21:28:04'!
 I model the result of a code coverage analysis execution for compiled methods.
 !
 
-!CompiledMethodCoverageAnalyzer commentStamp: 'NPM 1/10/2021 12:25:56' prior: 0!
+!CompiledMethodCoverageAnalyzer commentStamp: 'NPM 1/10/2021 12:25:56'!
 I replace and wrap a CompiledMethod to intercept its execution to collect code coverage information.
 
 If code coverage is disabled I execute the wrapped method.
@@ -260,19 +260,19 @@ I use the Objects as Method Wrappers facility provided by the VM to wrap compile
 My entry point is my #run:with:in: method, which will be executed by the VM when I install myself in the target class's method dictionary.
 !
 
-!CodeCoverageAnalyzerBuilder commentStamp: 'NPM 1/18/2021 16:37:38' prior: 0!
+!CodeCoverageAnalyzerBuilder commentStamp: 'NPM 1/18/2021 16:37:38'!
 I create CodeCoverageAnalyzer instances from a test suite.
 
 To determine the compiled methods that should be analyzed during the test suite run, I find all compiled methods from all system categories that have the same root prefix as the ones from the test cases classes, and discard those that belong to the test cases themselves.!
 
-!CodeCoverageBrowserMenues commentStamp: 'NPM 1/18/2021 01:07:45' prior: 0!
+!CodeCoverageBrowserMenues commentStamp: 'NPM 1/18/2021 01:07:45'!
 I exists with the sole purpose of defining the menu items to run tests with code coverage.
 
 There are no messages in my instance side, it is intentionally left blank.
 
 See the 'browser menues' protocol in my class side.!
 
-!CodeCoverageTextStylerFactory commentStamp: 'NPM 1/18/2021 18:33:55' prior: 0!
+!CodeCoverageTextStylerFactory commentStamp: 'NPM 1/18/2021 18:33:55'!
 I take the place of a text styler class provided via the #textStylerClassFor: message (e.g. see Browser>>#textStylerClassFor:).
 
 The returned styler class is later used to create an instance of it to style text.
@@ -282,13 +282,13 @@ The problem with this is that the code coverage report is needed to highlight th
 To overcome this problem, I hold a reference to the code coverage report that has to be used to highlight covered code, and when someone sends the #new message to me (thinking I'm a text styler class), I create an instance of CodeCoverageTextStyler passing the code coverage report that should be used for code highlighting.
 !
 
-!CodeCoverageSourceCodeGenerator commentStamp: 'NPM 1/11/2021 21:33:07' prior: 0!
+!CodeCoverageSourceCodeGenerator commentStamp: 'NPM 1/11/2021 21:33:07'!
 I take a compiled method and, based on its source code, generate a new source code by wrapping each AST node with a tracing message node I create.
 When executed, those tracing message nodes will execute the parse node they wrap and notify the active compiled method's code coverage analyzer that the source range of the wrapped parse node that was covered.
 
 See comments in my methods for more information about how I implement code coverage tracing and how I trace message nodes that the Parser optimizes (such as #to:do).!
 
-!CodeCoverageAnalyzerBrowser commentStamp: 'NPM 1/18/2021 01:02:23' prior: 0!
+!CodeCoverageAnalyzerBrowser commentStamp: 'NPM 1/18/2021 01:02:23'!
 I am a specialized browser that displays results from a code coverage report.
 
 I customize the labels for system categories, classes, message categories and messages, adding their code coverage percentage.
@@ -297,13 +297,13 @@ I also highlight the parse nodes that have been covered in a compiled method's s
 See my 'styling - code coverage results' protocol to see how I do the labels customization/source code highlighting.
 !
 
-!CodeCoverageTextStyler commentStamp: 'NPM 1/19/2021 19:56:05' prior: 0!
+!CodeCoverageTextStyler commentStamp: 'NPM 1/19/2021 19:56:05'!
 I am an specialized text styler that highlights covered code.
 
 I use a translucent colors for highighting covered and uncoverd code to allow the selected text's background to be visible.
 If the color was solid, the user would not have feedback about which par of the code is selected.!
 
-!ProgressiveCodeCoverageTestRunner commentStamp: 'NPM 1/18/2021 01:56:29' prior: 0!
+!ProgressiveCodeCoverageTestRunner commentStamp: 'NPM 1/18/2021 01:56:29'!
 I am a specialized progressive test runner that runs a test suite collecting code coverage information.!
 
 !CodeCoverageResultItem methodsFor: 'accessing' stamp: 'NPM 6/Nov/2022, 6:27:10 am (UTC)'!
