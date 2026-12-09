@@ -62,6 +62,18 @@ It even supports arbitrary messages that return boolean objects:
 Abstract methods (those that send #subclassResponsibility) are excluded from the code coverage analysis, because they 
 should never be executed.
 
+### Excluding parameter declarations
+
+By default, a method or block parameter declaration is only covered when the parameter is used, so unused parameters
+lower the coverage. You can exclude parameter declarations from the report:
+
+```smalltalk
+CompiledMethodCoverageReport excludeParameters: true.
+```
+
+References to parameters are still covered as usual. The setting is global, applies to reports created after changing
+it, and is `false` by default.
+
 ## Installing
 
 1. Make sure you have the latest updates installed: `World menu > Changes > Install New Updates`.
