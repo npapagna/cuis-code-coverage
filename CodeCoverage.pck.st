@@ -1,6 +1,6 @@
-'From Cuis7.9 [latest update: #8428] on 9 December 2026 at 9:38:45 am'!
+'From Cuis7.9 [latest update: #8432] on 9 December 2026 at 7:49:35 pm'!
 'Description Use #labelForClass: to customize class labels'!
-!provides: 'CodeCoverage' '1.102.1'!
+!provides: 'CodeCoverage' '1.103.0'!
 !requires: 'Cuis-Base' '7.9.8390' '7.*.*'!
 !requires: 'PackageSnapshot' '1.10.2' '1.*.*'!
 SystemOrganization addCategory: #'CodeCoverage-Model'!
@@ -61,13 +61,13 @@ CodeCoverageReportSummary class
 
 !classDefinition: #CompiledMethodCoverageReport category: #'CodeCoverage-Model'!
 CodeCoverageReport subclass: #CompiledMethodCoverageReport
-	instanceVariableNames: 'compiledMethod compiledMethodWasExecuted coverageRatioBySourceRange'
+	instanceVariableNames: 'compiledMethod compiledMethodWasExecuted coverageRatioBySourceRange argumentDeclarationsToExclude'
 	classVariableNames: ''
 	poolDictionaries: ''
 	category: 'CodeCoverage-Model'!
 !classDefinition: 'CompiledMethodCoverageReport class' category: #'CodeCoverage-Model'!
 CompiledMethodCoverageReport class
-	instanceVariableNames: ''!
+	instanceVariableNames: 'excludeParameters'!
 
 !classDefinition: #CompiledMethodCoverageAnalyzer category: #'CodeCoverage-Model'!
 Object subclass: #CompiledMethodCoverageAnalyzer
@@ -838,10 +838,10 @@ partiallyCoveredSourceRanges
 	^ self selectSourceRangesByCoverageRatio: [ :coverageRatio |
 		0 < coverageRatio and: [ coverageRatio < 1 ]]! !
 
-!CompiledMethodCoverageReport methodsFor: 'accessing' stamp: 'NPM 14/Feb/2021, 4:07:40 pm (UTC)'!
+!CompiledMethodCoverageReport methodsFor: 'accessing' stamp: 'LGR 7/Dec/2026, 2:23:27 pm (UTC)'!
 selectSourceRangesByCoverageRatio: aBlock
 	
-	^ coverageRatioBySourceRange associations
+	^ self reportedCoverageRatioBySourceRange associations
 		select: [ :sourceRangeAndCoverageRatio | aBlock value: sourceRangeAndCoverageRatio value ]
 		thenCollect: [ :sourceRangeAndCoverageRatio | sourceRangeAndCoverageRatio key ]! !
 
@@ -862,36 +862,74 @@ uncoveredSourceRanges
 	
 	^ self selectSourceRangesByCoverageRatio: [ :coverageRatio | coverageRatio isZero ]! !
 
-!CompiledMethodCoverageReport methodsFor: 'initialization' stamp: 'NPM 21/Apr/2026, 12:11:57 pm (UTC)'!
+!CompiledMethodCoverageReport methodsFor: 'initialization' stamp: 'LGR 7/Dec/2026, 2:43:40 pm (UTC)'!
 initializeFor: aCompiledMethod executed: aBoolean with: coverageResults 
 
 	compiledMethod := aCompiledMethod.
 	compiledMethodWasExecuted := aBoolean. 
-	coverageRatioBySourceRange := coverageResults.! !
+	coverageRatioBySourceRange := coverageResults.
+	argumentDeclarationsToExclude := (self class excludesParameters)
+		ifTrue: [ self argumentDeclarationSourceRanges ]
+		ifFalse: [ Set new ]! !
 
-!CompiledMethodCoverageReport methodsFor: 'statistics' stamp: 'NPM 14/Feb/2021, 4:14:00 pm (UTC)'!
+!CompiledMethodCoverageReport methodsFor: 'private - arguments' stamp: 'LGR 7/Dec/2026, 2:20:23 pm (UTC)'!
+argumentDeclarationSourceRanges
+
+	| methodNode |
+	methodNode := compiledMethod methodNode.
+
+	^ ((self argumentsIn: methodNode)
+		collect: [ :argument | (methodNode encoder rawSourceRanges at: argument) first ])
+		asSet! !
+
+!CompiledMethodCoverageReport methodsFor: 'private - arguments' stamp: 'LGR 7/Dec/2026, 2:20:20 pm (UTC)'!
+argumentsIn: aMethodNode
+
+	| arguments |
+	arguments := OrderedCollection withAll: aMethodNode arguments.
+
+	aMethodNode accept: (ParseNodeEnumerator ofBlock: [ :parseNode |
+		parseNode isBlockNode ifTrue: [ arguments addAll: parseNode arguments ] ]).
+
+	^ arguments! !
+
+!CompiledMethodCoverageReport methodsFor: 'private - coverage ratio' stamp: 'LGR 7/Dec/2026, 2:22:36 pm (UTC)'!
+reportedCoverageRatioBySourceRange
+
+	argumentDeclarationsToExclude ifEmpty: [ ^ coverageRatioBySourceRange ].
+
+	^ coverageRatioBySourceRange copy
+		keysAndValuesRemove: [ :sourceRange :coverageRatio |
+			argumentDeclarationsToExclude includes: sourceRange ];
+		yourself! !
+
+!CompiledMethodCoverageReport methodsFor: 'statistics' stamp: 'LGR 7/Dec/2026, 2:24:25 pm (UTC)'!
 coverageRatio
+		
+	| reportedCoverageRatio |
 	
 	compiledMethodWasExecuted ifFalse: [ ^ 0 ].
 	
-	coverageRatioBySourceRange ifEmpty: [ ^ 1 ].
+	reportedCoverageRatio := self reportedCoverageRatioBySourceRange.
+	
+	reportedCoverageRatio ifEmpty: [ ^ 1 ].
 
-	^ (coverageRatioBySourceRange values sum) / coverageRatioBySourceRange size! !
+	^ (reportedCoverageRatio values sum) / reportedCoverageRatio size! !
 
-!CompiledMethodCoverageReport methodsFor: 'statistics' stamp: 'NPM 14/Feb/2021, 4:13:23 pm (UTC)'!
+!CompiledMethodCoverageReport methodsFor: 'statistics' stamp: 'LGR 7/Dec/2026, 2:25:03 pm (UTC)'!
 coverageRatioOf: aSourceRange
 
-	^ coverageRatioBySourceRange at: aSourceRange! !
+	^ self reportedCoverageRatioBySourceRange at: aSourceRange! !
 
-!CompiledMethodCoverageReport methodsFor: 'statistics' stamp: 'NPM 14/Feb/2021, 4:10:50 pm (UTC)'!
+!CompiledMethodCoverageReport methodsFor: 'statistics' stamp: 'LGR 7/Dec/2026, 2:25:10 pm (UTC)'!
 numberOfSourceRanges
 	
-	^ coverageRatioBySourceRange size! !
+	^ self reportedCoverageRatioBySourceRange size! !
 
-!CompiledMethodCoverageReport methodsFor: 'statistics' stamp: 'NPM 14/Feb/2021, 4:05:11 pm (UTC)'!
+!CompiledMethodCoverageReport methodsFor: 'statistics' stamp: 'LGR 7/Dec/2026, 2:25:38 pm (UTC)'!
 totalCoveredSourceRanges
 	
-	^ coverageRatioBySourceRange size - self uncoveredSourceRanges size! !
+	^ self numberOfSourceRanges - self uncoveredSourceRanges size! !
 
 !CompiledMethodCoverageReport class methodsFor: 'instance creation' stamp: 'NPM 21/Apr/2026, 12:16:08 pm (UTC)'!
 for: aCompiledMethod executed: aBoolean with: coverageResults     
@@ -902,6 +940,21 @@ for: aCompiledMethod executed: aBoolean with: coverageResults
 		executed: aBoolean
 		with: coverageResults
 		! !
+
+!CompiledMethodCoverageReport class methodsFor: 'initialization' stamp: 'LGR 7/Dec/2026, 2:20:38 pm (UTC)'!
+initialize
+
+	excludeParameters := false.! !
+
+!CompiledMethodCoverageReport class methodsFor: 'parameters' stamp: 'LGR 7/Dec/2026, 2:20:31 pm (UTC)'!
+excludeParameters: aBoolean
+
+	excludeParameters := aBoolean! !
+
+!CompiledMethodCoverageReport class methodsFor: 'parameters' stamp: 'LGR 7/Dec/2026, 2:20:34 pm (UTC)'!
+excludesParameters
+
+	^ excludeParameters! !
 
 !CompiledMethodCoverageAnalyzer methodsFor: 'initialization' stamp: 'NPM 21/Apr/2026, 11:28:44 am (UTC)'!
 initializeFor: aCompiledMethod generatingSourceCodeWith: aCodeCoverageSourceCodeGenerator  
@@ -3257,6 +3310,19 @@ deny: aSymbol hasBeenCoveredFrom: sourceRangeStart to: sourceRangeEnd as: expect
 	self assert: (report uncoveredSourceRanges includes: (sourceRangeStart to: sourceRangeEnd)).
 	self assert: expectedSourceCode equals: (compiledMethod sourceCode copyFrom: sourceRangeStart to: sourceRangeEnd).! !
 
+!CodeCoverageTest methodsFor: 'assertions' stamp: 'LGR 7/Dec/2026, 2:34:13 pm (UTC)'!
+deny: aSelector hasBeenReportedFrom: sourceRangeStart to: sourceRangeEnd as: expectedSourceCode
+
+	| compiledMethod report sourceRange |
+	compiledMethod := self class >> aSelector.
+	report := self reportForExampleNamed: aSelector.
+	sourceRange := sourceRangeStart to: sourceRangeEnd.
+
+	self deny: (report fullyCoveredSourceRanges includes: sourceRange).
+	self deny: (report partiallyCoveredSourceRanges includes: sourceRange).
+	self deny: (report uncoveredSourceRanges includes: sourceRange).
+	self assert: expectedSourceCode equals: (compiledMethod sourceCode copyFrom: sourceRangeStart to: sourceRangeEnd)! !
+
 !CodeCoverageTest methodsFor: 'assertions' stamp: 'NPM 10/Mar/2021, 11:42:40 am (UTC)'!
 denyHasBeenAnalyzed: aSelector
 
@@ -3360,10 +3426,12 @@ setupCodeCoverageAnalyzerForExampleNamed: aSelector
 
 	self setupCodeCoverageAnalyzerForAll: {self class>>aSelector}! !
 
-!CodeCoverageTest methodsFor: 'setUp/tearDown' stamp: 'NPM 16/Jan/2021, 11:03:58 pm (UTC)'!
+!CodeCoverageTest methodsFor: 'setUp/tearDown' stamp: 'LGR 7/Dec/2026, 2:55:43 pm (UTC)'!
 tearDown
 
 	super tearDown.
+	
+	CompiledMethodCoverageReport excludeParameters: false.
 	
 	self tearDownCodeCoverageAnalyzer! !
 
@@ -3714,6 +3782,12 @@ messageWithUnusedArgument: anArgument
 
 	[ anArgument ]! !
 
+!CodeCoverageTest methodsFor: 'test objects' stamp: 'LGR 7/Dec/2026, 2:36:28 pm (UTC)'!
+methodWithManyArguments: first with: second with: third
+
+	first.
+	third! !
+
 !CodeCoverageTest methodsFor: 'test objects' stamp: 'NPM 8/Feb/2021, 12:06:29 pm (UTC)'!
 methodWithOneArgument: arg
 
@@ -3843,6 +3917,11 @@ mutipleVariableNodes
 	true.
 	false.! !
 
+!CodeCoverageTest methodsFor: 'test objects' stamp: 'LGR 7/Dec/2026, 2:47:13 pm (UTC)'!
+nestedBlocksWithArguments
+	
+	[ :outer | [ :inner | outer + inner ] value: 2 ] value: 1! !
+
 !CodeCoverageTest methodsFor: 'test objects' stamp: 'NPM 13/Dec/2020, 9:29:40 pm (UTC)'!
 notEvaluatedBlockNode
 	
@@ -3921,6 +4000,11 @@ raiseError
 raiseErrorFromBlock
 
 	[ self error: self errorMessageForTesting ] value! !
+
+!CodeCoverageTest methodsFor: 'test objects' stamp: 'LGR 7/Dec/2026, 2:41:50 pm (UTC)'!
+register: anObserver
+
+	^ self! !
 
 !CodeCoverageTest methodsFor: 'test objects' stamp: 'NPM 13/Dec/2020, 7:32:26 pm (UTC)'!
 return
@@ -4075,6 +4159,275 @@ test041_OverwritesCodeCoverageReportsForClassesGeneratedFromPreviouslyAnalizedBl
 	self collectCodeCoverageDuring: [ self foo: true ].
 		
 	self assertCoveragePercentOfClass: self class is: 25! !
+
+!CodeCoverageTest methodsFor: 'tests - parameters' stamp: 'LGR 7/Dec/2026, 2:45:11 pm (UTC)'!
+test115_CanSwitchParameterExclusionInCompiledMethodCoverageReport
+
+	| previousFlag |
+	
+	previousFlag := CompiledMethodCoverageReport excludesParameters.
+	CompiledMethodCoverageReport excludeParameters: true.
+	
+	self deny: previousFlag.
+	self assert: CompiledMethodCoverageReport excludesParameters.! !
+
+!CodeCoverageTest methodsFor: 'tests - parameters' stamp: 'LGR 7/Dec/2026, 2:50:00 pm (UTC)'!
+test116_FullyCoversMethodsWithUnusedArgumentsWhenExcludingParameters
+
+	CompiledMethodCoverageReport excludeParameters: true.
+
+	self collectCoverageForExampleNamed: #emptyMethodWithUnusedArgument: with: 1.
+
+	self assert: #emptyMethodWithUnusedArgument: hasNumberOfCoveredRanges: 0 andNumberOfSourceRanges: 0.
+	self assertPercentCoverageForExampleNamed: #emptyMethodWithUnusedArgument: is: 100! !
+
+!CodeCoverageTest methodsFor: 'tests - parameters' stamp: 'LGR 7/Dec/2026, 2:36:05 pm (UTC)'!
+test117_DoesNotReportAnyMethodArgumentDeclarationWhenExcludingParameters
+
+	CompiledMethodCoverageReport excludeParameters: true.
+
+	self collectCoverageForExampleNamed: #methodWithManyArguments:with:with: withTestCaseArguments: #(#(1 2 3)).
+
+	self assertNumberOfCoveredRangesFor: #methodWithManyArguments:with:with: is: 2.
+	self deny: #methodWithManyArguments:with:with: hasBeenReportedFrom: 26 to: 30 as: 'first'.
+	self deny: #methodWithManyArguments:with:with: hasBeenReportedFrom: 38 to: 43 as: 'second'.
+	self deny: #methodWithManyArguments:with:with: hasBeenReportedFrom: 51 to: 55 as: 'third'.
+	self assert: #methodWithManyArguments:with:with: hasBeenCoveredFrom: 59 to: 63 as: 'first'.
+	self assert: #methodWithManyArguments:with:with: hasBeenCoveredFrom: 67 to: 71 as: 'third'.
+	self assertPercentCoverageForExampleNamed: #methodWithManyArguments:with:with: is: 100! !
+
+!CodeCoverageTest methodsFor: 'tests - parameters' stamp: 'LGR 9/Dec/2026, 10:45:22 pm (UTC)'!
+test118_FullyCoversBlocksWithUnusedArgumentsWhenExcludingParameters
+
+	CompiledMethodCoverageReport excludeParameters: true.
+
+	self collectCoverageForExampleNamed: #blockWithUnusedArgument.
+
+	self assertNumberOfCoveredRangesFor: #blockWithUnusedArgument is: 2.
+	self deny: #blockWithUnusedArgument hasBeenReportedFrom: 30 to: 30 as: 'a'.
+	self assert: #blockWithUnusedArgument hasBeenCoveredFrom: 36 to: 41 as: 'value:'.
+	self assert: #blockWithUnusedArgument hasBeenCoveredFrom: 43 to: 43 as: '1'.
+	self assertPercentCoverageForExampleNamed: #blockWithUnusedArgument is: 100! !
+
+!CodeCoverageTest methodsFor: 'tests - parameters' stamp: 'LGR 9/Dec/2026, 10:45:22 pm (UTC)'!
+test119_CoversBlockArgumentReferencesWithoutReportingTheirDeclarationsWhenExcludingParameters
+
+	CompiledMethodCoverageReport excludeParameters: true.
+
+	self collectCoverageForExampleNamed: #blockWithArguments.
+
+	self assertNumberOfCoveredRangesFor: #blockWithArguments is: 7.
+	self deny: #blockWithArguments hasBeenReportedFrom: 26 to: 26 as: 'a'.
+	self deny: #blockWithArguments hasBeenReportedFrom: 29 to: 29 as: 'b'.
+	self assert: #blockWithArguments hasBeenCoveredFrom: 33 to: 33 as: 'a'.
+	self assert: #blockWithArguments hasBeenCoveredFrom: 35 to: 35 as: '+'.
+	self assert: #blockWithArguments hasBeenCoveredFrom: 37 to: 37 as: 'b'.
+	self assert: #blockWithArguments hasBeenCoveredFrom: 41 to: 46 as: 'value:'.
+	self assert: #blockWithArguments hasBeenCoveredFrom: 48 to: 48 as: '1'.
+	self assert: #blockWithArguments hasBeenCoveredFrom: 50 to: 55 as: 'value:'.
+	self assert: #blockWithArguments hasBeenCoveredFrom: 57 to: 57 as: '2'! !
+
+!CodeCoverageTest methodsFor: 'tests - parameters' stamp: 'LGR 9/Dec/2026, 10:45:22 pm (UTC)'!
+test120_CoversABlockArgumentReferencedManyTimesWithoutReportingItsDeclarationWhenExcludingParameters
+
+	CompiledMethodCoverageReport excludeParameters: true.
+
+	self collectCoverageForExampleNamed: #blockWithArgumentUsedManyTimes.
+
+	self assertNumberOfCoveredRangesFor: #blockWithArgumentUsedManyTimes is: 5.
+	self deny: #blockWithArgumentUsedManyTimes hasBeenReportedFrom: 37 to: 44 as: 'argument'.
+	self assert: #blockWithArgumentUsedManyTimes hasBeenCoveredFrom: 48 to: 55 as: 'argument'.
+	self assert: #blockWithArgumentUsedManyTimes hasBeenCoveredFrom: 57 to: 57 as: '+'.
+	self assert: #blockWithArgumentUsedManyTimes hasBeenCoveredFrom: 59 to: 66 as: 'argument'.
+	self assert: #blockWithArgumentUsedManyTimes hasBeenCoveredFrom: 70 to: 75 as: 'value:'.
+	self assert: #blockWithArgumentUsedManyTimes hasBeenCoveredFrom: 77 to: 77 as: '1'! !
+
+!CodeCoverageTest methodsFor: 'tests - parameters' stamp: 'LGR 7/Dec/2026, 2:38:50 pm (UTC)'!
+test121_PartiallyCoversABooleanBlockArgumentOnlyAssignedToTrueWhenExcludingParameters
+
+	CompiledMethodCoverageReport excludeParameters: true.
+
+	self collectCoverageForExampleNamed: #blockWithArgumentAssignedToTrue.
+
+	self assertNumberOfCoveredRangesFor: #blockWithArgumentAssignedToTrue is: 4.
+	self deny: #blockWithArgumentAssignedToTrue hasBeenReportedFrom: 38 to: 40 as: 'arg'.
+	self assert: #blockWithArgumentAssignedToTrue hasBeenHalfCoveredFrom: 44 to: 46 as: 'arg'.
+	self assert: #blockWithArgumentAssignedToTrue hasBeenCoveredFrom: 48 to: 58 as: 'printString'.
+	self assert: #blockWithArgumentAssignedToTrue hasBeenCoveredFrom: 62 to: 67 as: 'value:'.
+	self assert: #blockWithArgumentAssignedToTrue hasBeenCoveredFrom: 69 to: 72 as: 'true'.
+	self assertPercentCoverageForExampleNamed: #blockWithArgumentAssignedToTrue is: 87.5! !
+
+!CodeCoverageTest methodsFor: 'tests - parameters' stamp: 'LGR 7/Dec/2026, 2:38:50 pm (UTC)'!
+test122_PartiallyCoversABooleanBlockArgumentOnlyAssignedToFalseWhenExcludingParameters
+
+	CompiledMethodCoverageReport excludeParameters: true.
+
+	self collectCoverageForExampleNamed: #blockWithArgumentAssignedToFalse.
+
+	self assertNumberOfCoveredRangesFor: #blockWithArgumentAssignedToFalse is: 4.
+	self deny: #blockWithArgumentAssignedToFalse hasBeenReportedFrom: 39 to: 41 as: 'arg'.
+	self assert: #blockWithArgumentAssignedToFalse hasBeenHalfCoveredFrom: 45 to: 47 as: 'arg'.
+	self assert: #blockWithArgumentAssignedToFalse hasBeenCoveredFrom: 49 to: 59 as: 'printString'.
+	self assert: #blockWithArgumentAssignedToFalse hasBeenCoveredFrom: 63 to: 68 as: 'value:'.
+	self assert: #blockWithArgumentAssignedToFalse hasBeenCoveredFrom: 70 to: 74 as: 'false'.
+	self assertPercentCoverageForExampleNamed: #blockWithArgumentAssignedToFalse is: 87.5! !
+
+!CodeCoverageTest methodsFor: 'tests - parameters' stamp: 'LGR 7/Dec/2026, 2:38:50 pm (UTC)'!
+test123_FullyCoversABooleanBlockArgumentAssignedToTrueAndFalseWhenExcludingParameters
+
+	CompiledMethodCoverageReport excludeParameters: true.
+
+	self collectCoverageForExampleNamed: #blockWithArgument: withTestCases: { true. false }.
+
+	self assertNumberOfCoveredRangesFor: #blockWithArgument: is: 4.
+	self deny: #blockWithArgument: hasBeenReportedFrom: 20 to: 29 as: 'anArgument'.
+	self deny: #blockWithArgument: hasBeenReportedFrom: 36 to: 38 as: 'arg'.
+	self assert: #blockWithArgument: hasBeenCoveredFrom: 42 to: 44 as: 'arg'.
+	self assert: #blockWithArgument: hasBeenCoveredFrom: 46 to: 56 as: 'printString'.
+	self assert: #blockWithArgument: hasBeenCoveredFrom: 60 to: 65 as: 'value:'.
+	self assert: #blockWithArgument: hasBeenCoveredFrom: 67 to: 76 as: 'anArgument'.
+	self assertPercentCoverageForExampleNamed: #blockWithArgument: is: 100! !
+
+!CodeCoverageTest methodsFor: 'tests - parameters' stamp: 'LGR 7/Dec/2026, 2:38:50 pm (UTC)'!
+test124_DoesNotConsiderABlockArgumentAsBooleanWhenAssignedToABooleanAndThenToANonBooleanWhenExcludingParameters
+
+	CompiledMethodCoverageReport excludeParameters: true.
+
+	self collectCoverageForExampleNamed: #blockWithArgument: withTestCases: { true. 1 }.
+
+	self assertNumberOfCoveredRangesFor: #blockWithArgument: is: 4.
+	self deny: #blockWithArgument: hasBeenReportedFrom: 36 to: 38 as: 'arg'.
+	self assert: #blockWithArgument: hasBeenCoveredFrom: 42 to: 44 as: 'arg'.
+	self assertPercentCoverageForExampleNamed: #blockWithArgument: is: 100! !
+
+!CodeCoverageTest methodsFor: 'tests - parameters' stamp: 'LGR 7/Dec/2026, 2:38:50 pm (UTC)'!
+test125_DoesNotCoverArgumentsUsedOnlyInNotEvaluatedBlocksWhenExcludingParameters
+
+	CompiledMethodCoverageReport excludeParameters: true.
+
+	self collectCoverageForExampleNamed: #messageWithUnusedArgument: with: #foo.
+
+	self assert: #messageWithUnusedArgument: hasNumberOfCoveredRanges: 0 andNumberOfSourceRanges: 1.
+	self deny: #messageWithUnusedArgument: hasBeenReportedFrom: 28 to: 37 as: 'anArgument'.
+	self deny: #messageWithUnusedArgument: hasBeenCoveredFrom: 43 to: 52 as: 'anArgument'.
+	self assertPercentCoverageForExampleNamed: #messageWithUnusedArgument: is: 0! !
+
+!CodeCoverageTest methodsFor: 'tests - parameters' stamp: 'LGR 7/Dec/2026, 2:47:57 pm (UTC)'!
+test126_CoversAMethodArgumentReferencedManyTimesWithoutReportingItsDeclarationWhenExcludingParameters
+
+	CompiledMethodCoverageReport excludeParameters: true.
+
+	self collectCoverageForExampleNamed: #messageArgumentUsedManyTimes: with: #foo.
+
+	self assertNumberOfCoveredRangesFor: #messageArgumentUsedManyTimes: is: 2.
+	self deny: #messageArgumentUsedManyTimes: hasBeenReportedFrom: 31 to: 40 as: 'anArgument'.
+	self assert: #messageArgumentUsedManyTimes: hasBeenCoveredFrom: 44 to: 53 as: 'anArgument'.
+	self assert: #messageArgumentUsedManyTimes: hasBeenCoveredFrom: 57 to: 66 as: 'anArgument'! !
+
+!CodeCoverageTest methodsFor: 'tests - parameters' stamp: 'LGR 7/Dec/2026, 2:47:57 pm (UTC)'!
+test127_PartiallyCoversABooleanMethodArgumentOnlyAssignedToTrueWhenExcludingParameters
+
+	CompiledMethodCoverageReport excludeParameters: true.
+
+	self collectCoverageForExampleNamed: #methodWithOneArgument: with: true.
+
+	self assertNumberOfCoveredRangesFor: #methodWithOneArgument: is: 1.
+	self deny: #methodWithOneArgument: hasBeenReportedFrom: 24 to: 26 as: 'arg'.
+	self assert: #methodWithOneArgument: hasBeenHalfCoveredFrom: 30 to: 32 as: 'arg'.
+	self assertPercentCoverageForExampleNamed: #methodWithOneArgument: is: 50! !
+
+!CodeCoverageTest methodsFor: 'tests - parameters' stamp: 'LGR 7/Dec/2026, 2:47:57 pm (UTC)'!
+test128_PartiallyCoversABooleanMethodArgumentOnlyAssignedToFalseWhenExcludingParameters
+
+	CompiledMethodCoverageReport excludeParameters: true.
+
+	self collectCoverageForExampleNamed: #methodWithOneArgument: with: false.
+
+	self assertNumberOfCoveredRangesFor: #methodWithOneArgument: is: 1.
+	self deny: #methodWithOneArgument: hasBeenReportedFrom: 24 to: 26 as: 'arg'.
+	self assert: #methodWithOneArgument: hasBeenHalfCoveredFrom: 30 to: 32 as: 'arg'.
+	self assertPercentCoverageForExampleNamed: #methodWithOneArgument: is: 50! !
+
+!CodeCoverageTest methodsFor: 'tests - parameters' stamp: 'LGR 7/Dec/2026, 2:47:57 pm (UTC)'!
+test129_FullyCoversABooleanMethodArgumentAssignedToTrueAndFalseWhenExcludingParameters
+
+	CompiledMethodCoverageReport excludeParameters: true.
+
+	self collectCoverageForExampleNamed: #methodWithOneArgument: withTestCases: { true. false }.
+
+	self assertNumberOfCoveredRangesFor: #methodWithOneArgument: is: 1.
+	self deny: #methodWithOneArgument: hasBeenReportedFrom: 24 to: 26 as: 'arg'.
+	self assert: #methodWithOneArgument: hasBeenCoveredFrom: 30 to: 32 as: 'arg'.
+	self assertPercentCoverageForExampleNamed: #methodWithOneArgument: is: 100! !
+
+!CodeCoverageTest methodsFor: 'tests - parameters' stamp: 'LGR 7/Dec/2026, 2:47:57 pm (UTC)'!
+test130_DoesNotConsiderAMethodArgumentAsBooleanWhenAssignedToABooleanAndThenToANonBooleanWhenExcludingParameters
+
+	CompiledMethodCoverageReport excludeParameters: true.
+
+	self collectCoverageForExampleNamed: #methodWithOneArgument: withTestCases: { true. 1 }.
+
+	self assertNumberOfCoveredRangesFor: #methodWithOneArgument: is: 1.
+	self deny: #methodWithOneArgument: hasBeenReportedFrom: 24 to: 26 as: 'arg'.
+	self assert: #methodWithOneArgument: hasBeenCoveredFrom: 30 to: 32 as: 'arg'.
+	self assertPercentCoverageForExampleNamed: #methodWithOneArgument: is: 100! !
+
+!CodeCoverageTest methodsFor: 'tests - parameters' stamp: 'LGR 7/Dec/2026, 2:47:57 pm (UTC)'!
+test131_PartiallyCoversDecisionsOnAMethodArgumentWithoutReportingItsDeclarationWhenExcludingParameters
+
+	CompiledMethodCoverageReport excludeParameters: true.
+
+	self collectCoverageForExampleNamed: #ifTrue: with: true.
+
+	self assertNumberOfCoveredRangesFor: #ifTrue: is: 3.
+	self deny: #ifTrue: hasBeenReportedFrom: 9 to: 16 as: 'aBoolean'.
+	self assert: #ifTrue: hasBeenHalfCoveredFrom: 20 to: 27 as: 'aBoolean'.
+	self assert: #ifTrue: hasBeenHalfCoveredFrom: 29 to: 35 as: 'ifTrue:'.
+	self assert: #ifTrue: hasBeenCoveredFrom: 39 to: 39 as: '1'! !
+
+!CodeCoverageTest methodsFor: 'tests - parameters' stamp: 'LGR 7/Dec/2026, 2:47:57 pm (UTC)'!
+test132_FullyCoversANullObjectMethodThatIgnoresItsArgumentWhenExcludingParameters
+
+	CompiledMethodCoverageReport excludeParameters: true.
+
+	self collectCoverageForExampleNamed: #register: with: Object new.
+
+	self deny: #register: hasBeenReportedFrom: 11 to: 20 as: 'anObserver'.
+	self assertPercentCoverageForExampleNamed: #register: is: 100! !
+
+!CodeCoverageTest methodsFor: 'tests - parameters' stamp: 'LGR 9/Dec/2026, 10:45:22 pm (UTC)'!
+test133_DoesNotReportNestedBlockArgumentDeclarationsWhenExcludingParameters
+
+	CompiledMethodCoverageReport excludeParameters: true.
+
+	self collectCoverageForExampleNamed: #nestedBlocksWithArguments.
+
+	self assertNumberOfCoveredRangesFor: #nestedBlocksWithArguments is: 7.
+	self deny: #nestedBlocksWithArguments hasBeenReportedFrom: 33 to: 37 as: 'outer'.
+	self deny: #nestedBlocksWithArguments hasBeenReportedFrom: 44 to: 48 as: 'inner'.
+	self assert: #nestedBlocksWithArguments hasBeenCoveredFrom: 52 to: 56 as: 'outer'.
+	self assert: #nestedBlocksWithArguments hasBeenCoveredFrom: 58 to: 58 as: '+'.
+	self assert: #nestedBlocksWithArguments hasBeenCoveredFrom: 60 to: 64 as: 'inner'.
+	self assert: #nestedBlocksWithArguments hasBeenCoveredFrom: 68 to: 73 as: 'value:'.
+	self assert: #nestedBlocksWithArguments hasBeenCoveredFrom: 75 to: 75 as: '2'.
+	self assert: #nestedBlocksWithArguments hasBeenCoveredFrom: 79 to: 84 as: 'value:'.
+	self assert: #nestedBlocksWithArguments hasBeenCoveredFrom: 86 to: 86 as: '1'! !
+
+!CodeCoverageTest methodsFor: 'tests - parameters' stamp: 'LGR 7/Dec/2026, 2:47:57 pm (UTC)'!
+test134_DoesNotReportInlinedBlockArgumentDeclarationsWhenExcludingParameters
+
+	CompiledMethodCoverageReport excludeParameters: true.
+
+	self collectCoverageForExampleNamed: #optimizedMessage.
+
+	self assertNumberOfCoveredRangesFor: #optimizedMessage is: 6.
+	self deny: #optimizedMessage hasBeenReportedFrom: 37 to: 42 as: 'number'.
+	self assert: #optimizedMessage hasBeenCoveredFrom: 21 to: 21 as: '1'.
+	self assert: #optimizedMessage hasBeenCoveredFrom: 23 to: 25 as: 'to:'.
+	self assert: #optimizedMessage hasBeenCoveredFrom: 27 to: 28 as: '10'.
+	self assert: #optimizedMessage hasBeenCoveredFrom: 30 to: 32 as: 'do:'.
+	self assert: #optimizedMessage hasBeenCoveredFrom: 46 to: 51 as: 'number'.
+	self assert: #optimizedMessage hasBeenCoveredFrom: 53 to: 57 as: 'value'! !
 
 !CodeCoverageTest methodsFor: 'tests - compiled method coverage report' stamp: 'NPM 20/Jan/2021, 5:21:22 am (UTC)'!
 test029_Informs0PercentCoverageWhenNoneOfTheCompiledMethodCollaborationsAreCovered
@@ -5925,4 +6278,5 @@ forCodePackage: aCodePackage
 	^ self
 		forClasses: aCodePackage testCaseClasses
 		named: aCodePackage packageName, ' tests'.! !
+CompiledMethodCoverageReport initialize!
 CodeCoverageBrowserMenues initialize!
