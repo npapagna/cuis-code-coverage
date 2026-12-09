@@ -1,6 +1,7 @@
-'From Cuis7.9 [latest update: #8276] on 11 November 2026 at 10:35:11 am'!
+'From Cuis7.9 [latest update: #8428] on 9 December 2026 at 9:38:45 am'!
 'Description Does not define #disableLiveTyping because it belongs to LiveTyping package. Only send the message is LiveTyping is installed.'!
-!provides: 'PackageSnapshot' '1.10.2'!
+!provides: 'PackageSnapshot' '1.10.3'!
+!requires: 'Cuis-Base' '7.9.8274' '7.*.*'!
 SystemOrganization addCategory: #'PackageSnapshot-Model'!
 SystemOrganization addCategory: #'PackageSnapshot-Tests'!
 SystemOrganization addCategory: #PackageSnapshot!
