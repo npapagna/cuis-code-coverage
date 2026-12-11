@@ -71,8 +71,14 @@ lower the coverage. You can exclude parameter declarations from the report:
 CompiledMethodCoverageReport excludeParameters: true.
 ```
 
-References to parameters are still covered as usual. The setting is global, applies to reports created after changing
-it, and is `false` by default.
+References to parameters are still covered as usual. The setting is `false` by default, and each report copies it when
+it's created.
+
+You can also change it on the report of a compiled method, without running the code again:
+
+```smalltalk
+(report reportForCompiledMethod: aCompiledMethod) excludeParameters: true.
+```
 
 ## Installing
 
