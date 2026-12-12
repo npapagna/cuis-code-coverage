@@ -1,6 +1,6 @@
-'From Cuis7.9 [latest update: #8432] on 10 December 2026 at 11:11:07 pm'!
+'From Cuis7.9 [latest update: #8432] on 12 December 2026 at 5:53:50 pm'!
 'Description Use #labelForClass: to customize class labels'!
-!provides: 'CodeCoverage' '1.103.0'!
+!provides: 'CodeCoverage' '1.104.0'!
 !requires: 'Cuis-Base' '7.9.8390' '7.*.*'!
 !requires: 'PackageSnapshot' '1.10.2' '1.*.*'!
 SystemOrganization addCategory: #'CodeCoverage-Model'!
@@ -961,6 +961,11 @@ excludesParameters
 
 	^ excludeParameters! !
 
+!CompiledMethodCoverageReport class methodsFor: 'parameters' stamp: 'LGR 7/Dec/2026, 4:18:13 pm (UTC)'!
+toggleExcludeParameters
+
+	self excludeParameters: self excludesParameters not! !
+
 !CompiledMethodCoverageAnalyzer methodsFor: 'initialization' stamp: 'NPM 21/Apr/2026, 11:28:44 am (UTC)'!
 initializeFor: aCompiledMethod generatingSourceCodeWith: aCodeCoverageSourceCodeGenerator  
 
@@ -1677,17 +1682,31 @@ from: aTestSuite
 		initializeFrom: aTestSuite
 		querying: SystemOrganization ! !
 
-!CodeCoverageBrowserMenues class methodsFor: 'menu & kbd shortcuts' stamp: 'HAW 31/Dec/2024, 9:31:12 pm (UTC)'!
+!CodeCoverageBrowserMenues class methodsFor: 'menu & kbd shortcuts' stamp: 'LGR 7/Dec/2026, 4:18:13 pm (UTC)'!
 classListMenuSpec
 	
-	^#(
-		#(123		'Run Tests with Coverage' 				nil 	model 			runClassTestsWithCodeCoverage 									weatherFewCloudsIcon)
-	)! !
+	^{
+		#(123		'Run Tests with Coverage' 				nil 	model 			runClassTestsWithCodeCoverage 									weatherFewCloudsIcon).
+		self excludeParametersMenuItemAt: 127
+	}! !
 
 !CodeCoverageBrowserMenues class methodsFor: 'menu & kbd shortcuts' stamp: 'HAW 29/Apr/2025, 12:01:59 am (UTC)'!
 classListMenuSpecSend
 
 	^ MessageSend receiver: self selector: #classListMenuSpec! !
+
+!CodeCoverageBrowserMenues class methodsFor: 'menu & kbd shortcuts' stamp: 'LGR 7/Dec/2026, 4:19:13 pm (UTC)'!
+excludeParametersMenuIcon
+
+	^ CompiledMethodCoverageReport excludesParameters
+		ifTrue: [ MenuItemMorph new onImage ]
+		ifFalse: [ MenuItemMorph new offImage ]! !
+
+!CodeCoverageBrowserMenues class methodsFor: 'menu & kbd shortcuts' stamp: 'LGR 7/Dec/2026, 4:19:13 pm (UTC)'!
+excludeParametersMenuItemAt: aPosition
+
+	^ { aPosition. 'Exclude Parameters from Coverage'. nil. #model. #toggleCoverageParameterExclusion. self excludeParametersMenuIcon.
+		'when on, method and block argument declarations are not reported in code coverage' }! !
 
 !CodeCoverageBrowserMenues class methodsFor: 'menu & kbd shortcuts' stamp: 'FJG 28/Sep/2026, 10:13:49 pm (UTC)'!
 menuAndShortcutsSpecs
@@ -1697,37 +1716,40 @@ menuAndShortcutsSpecs
 		{ #messageCatListMenuSpec. self methodCategoriesListMenuSpecSend }.
 		{ #messageListMenuSpec. self messageListMenuSpecSend }}! !
 
-!CodeCoverageBrowserMenues class methodsFor: 'menu & kbd shortcuts' stamp: 'HAW 31/Dec/2024, 9:36:07 pm (UTC)'!
+!CodeCoverageBrowserMenues class methodsFor: 'menu & kbd shortcuts' stamp: 'LGR 7/Dec/2026, 4:18:13 pm (UTC)'!
 messageListMenuSpec
 	
-	^#(
-		#(75		'Run Tests with Coverage' 				nil 	model 			runMethodTestWithCodeCoverage 									weatherFewCloudsIcon)
-	)! !
+	^{
+		#(75		'Run Tests with Coverage' 				nil 	model 			runMethodTestWithCodeCoverage 									weatherFewCloudsIcon).
+		self excludeParametersMenuItemAt: 76
+	}! !
 
 !CodeCoverageBrowserMenues class methodsFor: 'menu & kbd shortcuts' stamp: 'HAW 29/Apr/2025, 12:02:27 am (UTC)'!
 messageListMenuSpecSend
 
 	^ MessageSend receiver: self selector: #messageListMenuSpec! !
 
-!CodeCoverageBrowserMenues class methodsFor: 'menu & kbd shortcuts' stamp: 'HAW 31/Dec/2024, 9:34:21 pm (UTC)'!
+!CodeCoverageBrowserMenues class methodsFor: 'menu & kbd shortcuts' stamp: 'LGR 7/Dec/2026, 4:18:13 pm (UTC)'!
 methodCategoriesListMenuSpec
 	
-	^#(
-		#(145		'Run Tests with Coverage' 				nil 	model 			runMessageCategoryTestsWithCodeCoverage 									weatherFewCloudsIcon)
-	)! !
+	^{
+		#(145		'Run Tests with Coverage' 				nil 	model 			runMessageCategoryTestsWithCodeCoverage 									weatherFewCloudsIcon).
+		self excludeParametersMenuItemAt: 146
+	}! !
 
 !CodeCoverageBrowserMenues class methodsFor: 'menu & kbd shortcuts' stamp: 'HAW 29/Apr/2025, 12:02:15 am (UTC)'!
 methodCategoriesListMenuSpecSend
 
 	^ MessageSend receiver: self selector: #methodCategoriesListMenuSpec! !
 
-!CodeCoverageBrowserMenues class methodsFor: 'menu & kbd shortcuts' stamp: 'HAW 29/Apr/2025, 11:17:48 am (UTC)'!
+!CodeCoverageBrowserMenues class methodsFor: 'menu & kbd shortcuts' stamp: 'LGR 7/Dec/2026, 4:18:13 pm (UTC)'!
 systemCatListMenuSpec
 	
-	^#(
-		#(240		'Run Tests with Coverage' 									nil 	model 			runSystemCategoryTestsWithCodeCoverage 												weatherFewCloudsIcon)
-		#(250		'Run Package Tests with Coverage' 									nil 	model 			runPackageTestsWithCodeCoverage 												weatherFewCloudsIcon)
-	)! !
+	^{
+		#(240		'Run Tests with Coverage' 									nil 	model 			runSystemCategoryTestsWithCodeCoverage 												weatherFewCloudsIcon).
+		#(250		'Run Package Tests with Coverage' 									nil 	model 			runPackageTestsWithCodeCoverage 												weatherFewCloudsIcon).
+		self excludeParametersMenuItemAt: 255
+	}! !
 
 !CodeCoverageBrowserMenues class methodsFor: 'menu & kbd shortcuts' stamp: 'HAW 29/Apr/2025, 11:17:48 am (UTC)'!
 systemCategoriesListMenuSpecSend
@@ -4486,6 +4508,15 @@ test139_StillReportsTemporaryVariableDeclarationsWhenExcludingParameters
 	self assert: #assignBlockTemporary: hasBeenHalfCoveredFrom: 148 to: 148 as: 'a'.
 	self assertPercentCoverageForExampleNamed: #assignBlockTemporary: is: 70! !
 
+!CodeCoverageTest methodsFor: 'tests - parameters' stamp: 'LGR 12/Dec/2026, 8:43:06 pm (UTC)'!
+test140_TogglesGlobalParameterExclusion
+
+	CompiledMethodCoverageReport toggleExcludeParameters.
+	self assert: CompiledMethodCoverageReport excludesParameters.
+	
+	CompiledMethodCoverageReport toggleExcludeParameters.
+	self deny: CompiledMethodCoverageReport excludesParameters.! !
+
 !CodeCoverageTest methodsFor: 'tests - compiled method coverage report' stamp: 'NPM 20/Jan/2021, 5:21:22 am (UTC)'!
 test029_Informs0PercentCoverageWhenNoneOfTheCompiledMethodCollaborationsAreCovered
 
@@ -6344,6 +6375,11 @@ runWithCodeCoverage: aTestSuite
 		run: aTestSuite
 		analyzingCodeCoverageWith: (CodeCoverageAnalyzerBuilder valueFrom: aTestSuite)
 	! !
+
+!Browser methodsFor: '*CodeCoverage' stamp: 'LGR 7/Dec/2026, 4:18:13 pm (UTC)'!
+toggleCoverageParameterExclusion
+
+	CompiledMethodCoverageReport toggleExcludeParameters! !
 
 !TestSuite class methodsFor: '*CodeCoverage' stamp: 'NPM 19/Jan/2021, 12:51:18 am (UTC)'!
 forCodePackage: aCodePackage 

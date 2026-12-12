@@ -7,6 +7,7 @@ Due to the way [Cuis Smalltalk](https://github.com/Cuis-Smalltalk/Cuis-Smalltalk
 
 ### Added
 * Option to exclude method and block parameter declarations from coverage: `CompiledMethodCoverageReport excludeParameters: true`.
+* `Exclude Parameters from Coverage` option in the Browser menus, to switch the parameter exclusion setting.
 
 ### Changed
 * Build menus to run tests with coverage using the new Cuis menu API (thanks @hernanwilkinson!).

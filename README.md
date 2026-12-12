@@ -80,6 +80,15 @@ You can also change it on the report of a compiled method, without running the c
 (report reportForCompiledMethod: aCompiledMethod) excludeParameters: true.
 ```
 
+You can also switch the setting from the `Exclude Parameters from Coverage` option in the Browser context menus, next to
+`Run Tests with Coverage`. The checkbox shows whether it's on.
+
+Off:
+![Code Coverage](assets/demo-exclude-parameters-off.png)
+
+On:
+![Code Coverage](assets/demo-exclude-parameters-on.png)
+
 ## Installing
 
 1. Make sure you have the latest updates installed: `World menu > Changes > Install New Updates`.
